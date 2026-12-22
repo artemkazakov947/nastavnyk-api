@@ -36,4 +36,20 @@ describe("registerUser", () => {
       "Email already registered",
     );
   });
+
+  it("saves the email trimmed and in lowercase", () => {
+    const user = registerUser({ ...validInput, email: "  New.User@Example.com  " });
+
+    expect(user.email).toBe("new.user@example.com");
+    expect(userRepository.findByEmail("new.user@example.com")).toEqual(user);
+  });
+
+  it("reports an invalid email only in fields.email", () => {
+    expect(() => registerUser({ ...validInput, email: "not-an-email" })).toThrow(
+      expect.objectContaining({
+        code: "INVALID_INPUT",
+        fields: { email: ["must be a valid email"] },
+      }),
+    );
+  });
 });
